@@ -1,0 +1,51 @@
+import pandas as pd
+
+# Load and inspect data
+df = pd.read_excel("C://Users//nidhi//OneDrive//Documents//Pyhton//urban_migration_satisfaction_1000.xlsx")
+
+# Replace 0 Monthly Income for 'Unemployed', 'Student' with NaN, then impute or analyze separately
+cat_cols = ['Gender', 'Education_Level', 'Employment_Status']
+df = pd.get_dummies(df, columns=cat_cols, drop_first=True)
+
+# Check missing values
+print(df.isna().sum())
+
+
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Select only numeric columns
+df_numeric = df.select_dtypes(include=['number'])
+
+corr = df_numeric.corr()
+plt.figure(figsize=(10,8))
+sns.heatmap(corr, annot=True)
+plt.title('Feature Correlation Matrix')
+plt.show()
+
+
+import numpy as np
+mse = mean_squared_error(y_test, y_pred)
+rmse = np.sqrt(mse)
+print('RMSE:', rmse)
+
+
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import r2_score, mean_squared_error
+import numpy as np
+import pandas as pd
+
+X = df.drop(['Urban_Satisfaction', 'Person_ID', 'Migrated_From'], axis=1)
+y = df['Urban_Satisfaction']
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+model = LinearRegression()
+model.fit(X_train, y_train)
+# Predictions and performance
+y_pred = model.predict(X_test)
+print('R2 Score:', r2_score(y_test, y_pred))
+rmse = np.sqrt(mean_squared_error(y_test, y_pred))   # Updated RMSE calculation
+print('RMSE:', rmse)
+# Coefficients for predictor importance
+coef_df = pd.DataFrame({'Feature': X.columns, 'Coefficient': model.coef_})
+print(coef_df.sort_values('Coefficient', ascending=False))
